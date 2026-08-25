@@ -23,6 +23,11 @@ GPTP_AUTO_START_ENABLE= "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-guest'
 RGPTP_SRV_INCLUDED= "YES"
 RGPTP_CLNT_INCLUDED= "YES"
 
+# This is appeneded to enable commonlog (CLOG) logging feature
+PACKAGECONFIG += "${@bb.utils.contains('MACHINE_FEATURES', 'commonlog', 'clog_logging_enabled', '', d)}"
+require ${@bb.utils.contains('PACKAGECONFIG', 'clog_logging_enabled', 'recipes-extended/commonlog/clog-common.inc', '', d)}
+PACKAGECONFIG[clog_logging_enabled] = "--with-clog, ,commonlog-lib,commonlog-lib"
+
 EXTRA_OEMAKE += "${@bb.utils.contains("DISTRO_FEATURES", "systemd", " SYSTEMD_SUPPORT_INCLUDED=1", " SYSTEMD_SUPPORT_INCLUDED=0", d)}"
 EXTRA_OEMAKE += "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-host', 'LE_SHARED_MEM=1', 'LE_SHARED_MEM=0', d)}"
 EXTRA_OEMAKE += "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-tele', 'LE_GVM=1', 'LE_GVM=0', d)}"
@@ -56,6 +61,15 @@ do_install() {
        if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
           install -d ${D}${systemd_unitdir}/system/
           install -m 0644 ${UNPACKDIR}/gptp-daemon.service -D ${D}${systemd_unitdir}/system/gptp-daemon.service
+          if ${@bb.utils.contains('PACKAGECONFIG', 'clog_logging_enabled', 'true', 'false', d)}; then
+              if grep -q '^SupplementaryGroups=' ${D}${systemd_unitdir}/system/gptp-daemon.service; then
+                  sed -i 's/^SupplementaryGroups=.*/& ${CLOG_SUPPLEMENTARY_GROUPS}/' \
+                  ${D}${systemd_unitdir}/system/gptp-daemon.service
+              else
+                  sed -i '/^\[Service\]/a SupplementaryGroups=${CLOG_SUPPLEMENTARY_GROUPS}' \
+                  ${D}${systemd_unitdir}/system/gptp-daemon.service
+              fi
+          fi
           install -d ${D}${sysconfdir}/udev/rules.d/
           install -m 0644 ${UNPACKDIR}/qgptp.rules -D ${D}${sysconfdir}/udev/rules.d/qgptp.rules
           install -d ${D}${sysconfdir}/tmpfiles.d/
