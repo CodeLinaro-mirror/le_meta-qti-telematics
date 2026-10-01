@@ -1,20 +1,21 @@
-From 6cc3ea86727cb2fb1dca5921f94bc80a9fdce3cd Mon Sep 17 00:00:00 2001
+From e183d1b3e6c6860427190a96e35e2428a10b0437 Mon Sep 17 00:00:00 2001
 From: Andrew Zhao <quic_zhax@quicinc.com>
 Date: Thu, 14 Mar 2024 16:48:50 +0800
 Subject: [PATCH] power_selinux_issue_fix
 
+Upstream-Status: Inappropriate [Qualcomm specific modification]
 ---
  systemd/dlt-system.service.cmake | 2 +-
  systemd/dlt.service.cmake        | 2 +-
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/systemd/dlt-system.service.cmake b/systemd/dlt-system.service.cmake
-index 708fefc..93e1431 100755
+index ac17099..d84c3d9 100755
 --- a/systemd/dlt-system.service.cmake
 +++ b/systemd/dlt-system.service.cmake
-@@ -21,7 +21,7 @@ Wants=dlt.service
- [Service]
+@@ -22,7 +22,7 @@ Wants=dlt.service
  Type=simple
+ User=@DLT_USER@
  ExecStart=@CMAKE_INSTALL_PREFIX@/bin/dlt-system
 -WatchdogSec=@DLT_WatchdogSec@
 +Restart=on-failure
@@ -22,18 +23,15 @@ index 708fefc..93e1431 100755
  LimitCORE=infinity
  
 diff --git a/systemd/dlt.service.cmake b/systemd/dlt.service.cmake
-index f16b440..b41659d 100755
+index a19fa7e..ecd741f 100755
 --- a/systemd/dlt.service.cmake
 +++ b/systemd/dlt.service.cmake
-@@ -20,7 +20,7 @@ Documentation=man:dlt-daemon(1) man:dlt.conf(5)
- [Service]
+@@ -21,7 +21,7 @@ Documentation=man:dlt-daemon(1) man:dlt.conf(5)
  Type=simple
+ User=@DLT_USER@
  ExecStart=@CMAKE_INSTALL_PREFIX@/bin/dlt-daemon
 -WatchdogSec=@DLT_WatchdogSec@
 +Restart=on-failure
  NotifyAccess=main
  LimitCORE=infinity
  
--- 
-2.25.1
-
