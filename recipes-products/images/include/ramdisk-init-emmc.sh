@@ -80,6 +80,9 @@ KPI_FILE_PATH="/sys/kernel/boot_kpi/kpi_values"
 # verity feature status
 VERITY_ENV="/etc/verity.env"
 
+# Macro for rollback index verification for rootfs image type
+ROOTFS_IMAGE_TYPE="2"
+
 # root certificate key path
 CERT_CA_PATH="/etc/keys/x509_root.der"
 abctl_cmd="/usr/bin/nad-abctl"
@@ -311,6 +314,24 @@ SwitchToSystem() {
     LOGD "switch_root failure: We are not expected to reach here..."
 }
 
+VerifyRollback() {
+    local block_device=${1}
+
+    busybox insmod /lib/modules/rollback_update.ko
+
+    verify-rollback ${block_device} ${ROOTFS_IMAGE_TYPE}
+    if [ $? -ne ${STATUS_OK} ] ; then
+        LOGD "Rollback index verification failed for ${block_device}"
+        busybox rmmod rollback_update
+        return ${STATUS_ERR}
+    else
+        LOGD "Rollback index verification success for ${block_device}"
+    fi
+
+    busybox rmmod rollback_update
+    return ${STATUS_OK}
+}
+
 FdeInitialize ()
 {
     ${Binsmod} /lib/modules/si_core_module.ko
@@ -445,6 +466,16 @@ MountSystem () {
             LOGD "fde: block_device=${block_device}"
         fi
     fi
+
+    #Disabled for now, enable once TZ changes availabe
+    #if ${Bgrep} 'secure=1' /proc/cmdline > /dev/null; then
+    #    VerifyRollback ${block_device}
+    #    if [ $? -ne ${STATUS_OK} ] ; then
+    #        return ${STATUS_ERR}
+    #    fi
+    #else
+    #    LOGD "Rollback index verification skipped for non secure device"
+    #fi
 
     # For root file system Verified boot enabling
     if  ${Bgrep} 'nad_avb=1' ${VERITY_ENV} > /dev/null; then
