@@ -20,6 +20,8 @@ INSANE_SKIP:${PN} = "arch"
 
 VBLE = "${@bb.utils.contains('DISTRO_FEATURES', 'qti-vble','1', '0', d)}"
 
+VERIFIED_BOOT_LE_ARB:sa535m = "1"
+
 VERITY_ENABLED = "${@bb.utils.contains('DISTRO_FEATURES', 'dm-verity', bb.utils.contains('MACHINE_FEATURES', 'dm-verity-bootloader', '1', '0', d), '0', d)}"
 
 EARLY_ETH = "${@bb.utils.contains('DISTRO_FEATURES', 'early-eth', '1', '0', d)}"
@@ -65,6 +67,7 @@ do_compile () {
         EDK_TOOLS_PATH=${S}/BaseTools \
         TARGET_ARCHITECTURE=${TARGET_ARCH} \
         VERIFIED_BOOT_LE=${VBLE} \
+        VERIFIED_BOOT_LE_ARB=${VERIFIED_BOOT_LE_ARB} \
         VERIFIED_BOOT_ENABLED=0 \
         EARLY_ETH_ENABLED=${EARLY_ETH} \
         TARGET_SUPPORTS_EARLY_USB_INIT=${EARLY_USB_INIT} \
