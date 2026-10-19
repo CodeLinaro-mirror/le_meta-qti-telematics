@@ -256,7 +256,7 @@ do_recovery_ext4() {
         cd ${OTA_TARGET_IMAGE_ROOTFS_EXT4} && zip -qry ${OTA_TARGET_FILES_EXT4_FDE_PATH} *
     fi
 }
-addtask do_recovery_ext4 after do_image_complete before do_build
+addtask do_recovery_ext4 after do_deploy_fixup before do_build
 
 # Generate OTA zip files
 do_gen_ota_incremental_zip_ext4[dirs] += "${DEPLOY_DIR_IMAGE}/ota-scripts"
