@@ -17,6 +17,7 @@ SRC_URI:append += " \
     file://set-usb-nodes.rules \
     file://0001-systemd-mask-journald-messages-and-remove-rules-with.patch \
     file://sysctl.conf \
+    file://systemd-journald-dev-log.socket.d/systemd-journald-dev-log.conf \
 "
 
 PACKAGECONFIG:remove = " \
@@ -103,6 +104,10 @@ do_install:append() {
         install -m 0644 ${UNPACKDIR}/platform.conf -D ${D}${sysconfdir}/tmpfiles.d/platform.conf
         install -m 0644 ${UNPACKDIR}/sysctl.conf -D ${D}${sysconfdir}/sysctl.d/sysctl.conf
 
+        install -d ${D}${systemd_unitdir}/system/systemd-journald-dev-log.socket.d
+        install -m 0644 ${UNPACKDIR}/systemd-journald-dev-log.socket.d/systemd-journald-dev-log.conf \
+            ${D}${systemd_unitdir}/system/systemd-journald-dev-log.socket.d/systemd-journald-dev-log.conf
+
     fi
 }
 
@@ -139,6 +144,8 @@ do_install:append() {
 FILES:${PN} += "${sysconfdir}/udev/rules.d/61-pps.rules"
 FILES:${PN} += "${sysconfdir}/udev/rules.d/platform.rules"
 FILES:${PN} += "${sysconfdir}/udev/rules.d/set-usb-nodes.rules"
+FILES:${PN} += "${systemd_unitdir}/system/systemd-journald-dev-log.socket.d/"
+
 
 ERROR_QA:remove = "patch-status"
 
