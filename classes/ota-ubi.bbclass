@@ -1,3 +1,5 @@
+inherit qimage-utils
+
 DEPENDS += "releasetools-native zip-native fsconfig-native applypatch-native bc-native bsdiff-native libsparse-native"
 DEPENDS += "${@bb.utils.contains('MACHINE_FEATURES', 'qti-recovery', 'qti-recovery-image', '', d)}"
 DEPENDS += "${@bb.utils.contains('COMBINED_FEATURES', 'qti-nad-core', bb.utils.contains('MACHINE_FEATURES', 'qti-stream-update', 'payload-gen-native', '', d), '', d)}"
