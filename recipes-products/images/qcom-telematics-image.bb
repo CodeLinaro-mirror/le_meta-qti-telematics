@@ -164,18 +164,44 @@ gen_buildprop() {
 
 do_rootfs[depends] += "binutils-cross-${TARGET_ARCH}:do_populate_sysroot"
 
-strip_kernel_modules() {
+strip_and_sign_kernel_modules() {
     strip_bin="${RECIPE_SYSROOT_NATIVE}/usr/bin/${TARGET_SYS}/${KERNEL_STRIP}"
+    sign_file="${STAGING_KERNEL_BUILDDIR}/scripts/sign-file"
 
     if [ ! -x "${strip_bin}" ]; then
         bbfatal "Strip executable not found: ${strip_bin}"
     fi
 
-    find "${IMAGE_ROOTFS}" -name "*.ko" | while read -r ko; do
+    if [ ! -x "${sign_file}" ]; then
+        bbfatal "Kernel sign-file not found: ${sign_file}"
+    fi
+
+    # Select kernel signing key and certificate
+    if [ -f "${STAGING_KERNEL_BUILDDIR}/signing_key.priv" ] && \
+       [ -f "${STAGING_KERNEL_BUILDDIR}/signing_key.x509" ]; then
+
+        signing_key="${STAGING_KERNEL_BUILDDIR}/signing_key.priv"
+        signing_cert="${STAGING_KERNEL_BUILDDIR}/signing_key.x509"
+
+    elif [ -f "${STAGING_KERNEL_BUILDDIR}/certs/signing_key.pem" ] && \
+         [ -f "${STAGING_KERNEL_BUILDDIR}/certs/signing_key.x509" ]; then
+
+        signing_key="${STAGING_KERNEL_BUILDDIR}/certs/signing_key.pem"
+        signing_cert="${STAGING_KERNEL_BUILDDIR}/certs/signing_key.x509"
+    fi
+
+    find "${IMAGE_ROOTFS}" -type f -name "*.ko" | while read -r ko; do
+        bbnote "Stripping and signing module: ${ko}"
+
         "${strip_bin}" --strip-debug "${ko}"
+
+        "${sign_file}" sha1 \
+            "${signing_key}" \
+            "${signing_cert}" \
+            "${ko}"
     done
 }
 
-ROOTFS_POSTPROCESS_COMMAND += "strip_kernel_modules; "
+ROOTFS_POSTPROCESS_COMMAND += "strip_and_sign_kernel_modules; "
 
 addtask do_deploy_fixup after do_makeboot after do_image_complete before do_build
