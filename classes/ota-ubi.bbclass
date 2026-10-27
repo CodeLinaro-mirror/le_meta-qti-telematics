@@ -247,7 +247,7 @@ do_recovery_ubi() {
     fi
 }
 
-addtask do_recovery_ubi after do_image_complete before do_build
+addtask do_recovery_ubi after do_deploy_fixup before do_build
 
 do_gen_otazip_ubi[dirs] += "${DEPLOY_DIR_IMAGE}/ota-scripts"
 do_gen_otazip_ubi() {
