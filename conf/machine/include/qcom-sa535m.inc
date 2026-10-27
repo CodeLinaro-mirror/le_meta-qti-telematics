@@ -43,10 +43,10 @@ KERNEL_CMDLINE_EXTRA ?= "ro rootwait ${DBG_CMDLINE} no_console_suspend=1 android
 # Bootloader configuration
 EXTRA_IMAGEDEPENDS += "edk2"
 
-#TODO
-#MACHINE_EXTRA_RRECOMMENDS:append:qcom-custom-bsp = " \
-#    qcom-subsystem-ramdump \
-#"
+
+MACHINE_EXTRA_RRECOMMENDS:append:qcom-custom-bsp = " \
+    qcom-subsystem-ramdump \
+"
 
 PREFERRED_PROVIDER_virtual/partconf = ""
 PREFERRED_PROVIDER_virtual/bootbins = ""
@@ -129,6 +129,5 @@ meta-qti-internal/recipes-firmware/packagegroups/packagegroup-firmware-.*\.bbapp
 meta-qcom/dynamic-layers/qcom-distro/recipes-ml/tflite/tensorflow-lite_%.bbappend \
 meta-qti-security/recipes-sota/ostree-initrd/ostree-initrd.bbappend \
 meta-qti-telematics-prop/recipes-extended/thermal-engine/thermal-engine_%.bbappend \
-meta-qti-telematics-prop/recipes-bsp/ss-restart/qcom-subsystem-ramdump_%.bbappend \
 meta-qcom/recipes-support/qrtr/qrtr_1.2.bb \
 "
