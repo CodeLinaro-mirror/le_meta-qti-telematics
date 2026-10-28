@@ -92,6 +92,7 @@ SlotSwitchReboot () {
     local firmware_a="firmware_a"
     local firmware_b="firmware_b"
     local current_image_set_status=0
+    local rollback_count=0
 
     if [ ! -e ${abctl_cmd} ]; then
         echo "${abctl_cmd} not found, reboot to edl " > /dev/kmsg
@@ -125,29 +126,52 @@ SlotSwitchReboot () {
             exit 0
         fi
 
-        if [ "$SLOT_SUFFIX" = "_a" ] && [ "$current_image_set_status" != "$dont_use_set_b" ]; then
+        #Get TBI rollback count
+        (${abctl_cmd} --get_rollback_failed_attempts)
+        rollback_count=$?
+
+        if [ "$rollback_count" -lt "0" ] || [ "$rollback_count" -gt "6" ]; then
+            echo "Error: invalid rollback count" > /dev/kmsg
+            /bin/sh -c 'reboot edl'
+            exit 0
+        fi
+
+        if [ "$SLOT_SUFFIX" = "_a" ] && \
+           [ "$current_image_set_status" != "$dont_use_set_b" ] && \
+           [ "$rollback_count" -eq "0" ]; then
             echo "firmware A volume corrupted " > /dev/kmsg
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
-            if [ "$?" -eq "-1" ]; then
-                echo "Error: image set status failed" > /dev/kmsg
-                /bin/sh -c 'reboot edl'
-                exit 0
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_a" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
+                if [ "$?" -eq "-1" ]; then
+                    echo "Error: image set status failed" > /dev/kmsg
+                    /bin/sh -c 'reboot edl'
+                    exit 0
+                fi
             fi
-        elif [ "$SLOT_SUFFIX" = "_b" ] && [ "$current_image_set_status" != "$dont_use_set_a" ]; then
-            echo "firmware B volume corrupted " > /dev/kmsg
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
-            if [ "$?" -eq "-1" ]; then
-                echo "Error: image set status failed" > /dev/kmsg
-                /bin/sh -c 'reboot edl'
-                exit 0
-            fi
+        elif [ "$SLOT_SUFFIX" = "_b" ] && \
+             [ "$current_image_set_status" != "$dont_use_set_a" ] && \
+             [ "$rollback_count" -eq "0" ]; then
+              echo "firmware B volume corrupted " > /dev/kmsg
+              #check if image status is already set to optimize NAND write
+              if [ "$current_image_set_status" -ne "$dont_use_set_b" ]; then
+                  ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
+                  if [ "$?" -eq "-1" ]; then
+                      echo "Error: image set status failed" > /dev/kmsg
+                      /bin/sh -c 'reboot edl'
+                      exit 0
+                  fi
+              fi
         else
             echo "firmware A and B volume corrupted" > /dev/kmsg
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
-            if [ "$?" -eq "-1" ]; then
-                echo "Error: image set status failed" > /dev/kmsg
-                /bin/sh -c 'reboot edl'
-                exit 0
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_ab" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
+                if [ "$?" -eq "-1" ]; then
+                    echo "Error: image set status failed" > /dev/kmsg
+                    /bin/sh -c 'reboot edl'
+                    exit 0
+                fi
             fi
         fi
         ${abctl_cmd} --set_owner ${owner_hlos}
