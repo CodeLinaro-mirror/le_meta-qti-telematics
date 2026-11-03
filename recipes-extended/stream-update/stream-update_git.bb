@@ -24,7 +24,6 @@ EXTRA_OECONF:append = " --with-glib"
 EXTRA_OECONF:append = " ${@bb.utils.contains('COMBINED_FEATURES', 'qti-ab-boot', 'TARGET_SUPPORTS_AB=true', '', d)}"
 EXTRA_OECONF:append = " ${@bb.utils.contains('MACHINE_FEATURES', 'nand-boot', 'TARGET_NAND_BOOT=true', '', d)}"
 
-FILES:${PN} += "/${userfsdatadir}"
 do_compile:prepend () {
    echo "Running interface generation"
    ${S}/update_metadata_proto.sh
@@ -45,12 +44,13 @@ CPPFLAGS:append = " ${STREAM_UPDATE_EXTRA_INCLUDES}"
 CXXFLAGS:append = " ${STREAM_UPDATE_EXTRA_INCLUDES}"
 
 do_install:append:class-target() {
-   install -d ${D}${userfsdatadir}
    install -m 0755 ${S}/update_engine_sideload -D ${D}/usr/bin/update_engine_sideload
    install -d ${D}${sysconfdir}/initscripts/
    install -m 0555 ${S}/start_update_engine -D ${D}${sysconfdir}/initscripts/start_update_engine
    install -d ${D}${systemd_unitdir}/system/
    install -m 0644 ${UNPACKDIR}/stream-update.service -D ${D}${systemd_unitdir}/system/stream-update.service
+   install -m 0755 -o system -g system -d ${D}/data/stream_update/
 }
+
 FILESPATH =+ "${WORKSPACE}:"
-FILES:${PN} += "${systemd_unitdir}/system/* ${userfsdatadir}/stream_update/*"
+FILES:${PN} += "${systemd_unitdir}/system/* /data/ /data/stream_update/*"
