@@ -44,6 +44,7 @@ RDEPENDS:packagegroup-qti-telematics = "\
     ${@bb.utils.contains('COMBINED_FEATURES', 'vbleima', 'keyutils ima-evm-utils attr ima-cert-setup', '',d)} \
     ${@bb.utils.contains('COMBINED_FEATURES', 'qti-nad-core', 'packagegroup-qti-telematics-nad-core', '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'qti-isim', '${MLPREFIX}packagegroup-qti-telematics-isim', '', d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'dm-verity-initramfs-v4', 'rollback-update-dlkm', '', d)} \
     "
 
 RDEPENDS:packagegroup-qti-telematics-sensors = "\

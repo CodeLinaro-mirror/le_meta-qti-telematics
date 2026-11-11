@@ -225,6 +225,10 @@ fakeroot do_ramdisk_create() {
                 cp ${IMAGE_ROOTFS}/usr/lib/libnad_ab_al.so.1 lib/libnad_ab_al.so.1
                 cp ${IMAGE_ROOTFS}/usr/lib/libgthread-2.0.so.0 lib/libgthread-2.0.so.0
                 cp ${IMAGE_ROOTFS}/usr/lib/libglib-2.0.so.0 lib/libglib-2.0.so.0
+                cp ${IMAGE_ROOTFS}/usr/sbin/verify-rollback usr/sbin/
+                cp ${IMAGE_ROOTFS}/usr/lib/modules/rollback_update.ko lib/modules/
+                rm ${IMAGE_ROOTFS}/usr/sbin/verify-rollback
+                rm ${IMAGE_ROOTFS}/usr/lib/modules/rollback_update.ko
                 ln -s busybox bin/dd
             else
                 ln -s bin/busybox init
