@@ -150,6 +150,7 @@ SlotSwitchReboot () {
     local dont_use_set_b=2
     local dont_use_set_ab=3
     local current_image_set_status=0
+    local rollback_count=0
     local mtd_device=`${Bgrep} recoveryinfo /proc/mtd | ${Bawk} -F ':' '{print $1}'`
 
     if [ ! -e ${abctl_cmd} ]; then
@@ -199,26 +200,48 @@ SlotSwitchReboot () {
             return ${STATUS_ERR}
         fi
 
-        if [ "$curr_slot" = "_a" ] && [ "$current_image_set_status" != "$dont_use_set_b" ]; then
+        #Get TBI rollback count
+        (${abctl_cmd} --get_rollback_failed_attempts)
+        rollback_count=$?
+
+        if [ "$rollback_count" -lt "0" ] || [ "$rollback_count" -gt "6" ]; then
+            LOGD "Error: invalid rollback count"
+            return ${STATUS_ERR}
+        fi
+
+        if [ "$curr_slot" = "_a" ] && \
+           [ "$current_image_set_status" != "$dont_use_set_b" ] && \
+           [ "$rollback_count" -eq "0" ]; then
             LOGD "rootfs A volume corrupted "
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
-            fi
-        elif [ "$curr_slot" = "_b" ] && [ "$current_image_set_status" != "$dont_use_set_a" ]; then
-            LOGD "rootfs B volume corrupted "
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_a" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
+                if [ "$?" -eq "-1" ]; then
+                    LOGD "Error: image set status failed"
+                    return ${STATUS_ERR}
                 fi
+            fi
+        elif [ "$curr_slot" = "_b" ] && \
+             [ "$current_image_set_status" != "$dont_use_set_a" ] && \
+             [ "$rollback_count" -eq "0" ]; then
+              LOGD "rootfs B volume corrupted "
+              #check if image status is already set to optimize NAND write
+              if [ "$current_image_set_status" -ne "$dont_use_set_b" ]; then
+                  ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
+                  if [ "$?" -eq "-1" ]; then
+                      LOGD "Error: image set status failed"
+                      return ${STATUS_ERR}
+                  fi
+              fi
         else
             LOGD "rootfs A and B volume is corrupted."
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_ab" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
+                if [ "$?" -eq "-1" ]; then
+                    LOGD "Error: image set status failed"
+                    return ${STATUS_ERR}
+                fi
             fi
         fi
     else

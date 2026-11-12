@@ -15,6 +15,7 @@ STATUS_INVAL=-1
 DEV_NUM=-1
 UEVENT_PATH=""
 SYS_MMC_PATH="/sys/class/block"
+RECINFO_PATH="/dev/block/bootdevice/by-name/recoveryinfo"
 MAX_RETRY=150
 SLOT_SUFFIX=""
 abctl_cmd="/usr/bin/nad-abctl"
@@ -59,12 +60,15 @@ SlotSwitchReboot () {
     local dont_use_set_b=2
     local dont_use_set_ab=3
     local current_image_set_status=0
+    local rollback_count=0
     if [ ! -e ${abctl_cmd} ]; then
         echo "${abctl_cmd} not found." > /dev/kmsg
         /bin/sh -c 'reboot edl'
         exit 1
     fi
 
+    # create symlink for recoveryinfo partition
+    mkdir -p "/dev/block/bootdevice/by-name/"
     EmmcGetPartitionID ${RECINFO_PART_NAME}
     if [ "${DEV_NUM}" == "${STATUS_INVAL}" ]; then
         echo "Cannot get ${RECINFO_PART_NAME} partition." > /dev/kmsg
@@ -72,6 +76,8 @@ SlotSwitchReboot () {
         exit 1
     fi
 
+    ln -s "/dev/mmcblk0p"${DEV_NUM} ${RECINFO_PATH}
+    chmod 666 "/dev/mmcblk0p"${DEV_NUM}
     # check current slot and image_set_status in recoveryinfo
     #  'A' corrupted     :  set image_set_status = DONT_USE_SET_A
     #  'B' corrupted     :  set image_set_status = DONT_USE_SET_B
@@ -94,26 +100,49 @@ SlotSwitchReboot () {
             exit 1
         fi
 
-        if [ "$curr_slot" = "_a" ] && [ "$current_image_set_status" != "$dont_use_set_b" ]; then
+        #Get TBI rollback count
+        (${abctl_cmd} --get_rollback_failed_attempts)
+        rollback_count=$?
+
+        if [ "$rollback_count" -lt "0" ] || [ "$rollback_count" -gt "6" ]; then
+            echo "Error: invalid rollback count" > /dev/kmsg
+            /bin/sh -c 'reboot edl'
+            exit 1
+        fi
+
+        if [ "$curr_slot" = "_a" ] && \
+           [ "$current_image_set_status" != "$dont_use_set_b" ] && \
+           [ "$rollback_count" -eq "0" ]; then
             echo "Firmware A partition corrupted " > /dev/kmsg
-            SetImageStatus ${dont_use_set_a}
-            if [ "$?" -eq "${STATUS_ERR}" ]; then
-                /bin/sh -c 'reboot edl'
-                exit 1
+            #check if image status is already set to optimize writes
+            if [ "$current_image_set_status" -ne "$dont_use_set_a" ]; then
+                SetImageStatus ${dont_use_set_a}
+                if [ "$?" -eq "${STATUS_ERR}" ]; then
+                    /bin/sh -c 'reboot edl'
+                    exit 1
+                fi
             fi
-        elif [ "$curr_slot" = "_b" ] && [ "$current_image_set_status" != "$dont_use_set_a" ]; then
-            echo "Firmware B partition corrupted " > /dev/kmsg
-            SetImageStatus ${dont_use_set_b}
-            if [ "$?" -eq "${STATUS_ERR}" ]; then
-                /bin/sh -c 'reboot edl'
-                exit 1
-            fi
+        elif [ "$curr_slot" = "_b" ] && \
+             [ "$current_image_set_status" != "$dont_use_set_a" ] && \
+             [ "$rollback_count" -eq "0" ]; then
+              echo "Firmware B partition corrupted " > /dev/kmsg
+              #check if image status is already set to optimize writes
+              if [ "$current_image_set_status" -ne "$dont_use_set_b" ]; then
+                  SetImageStatus ${dont_use_set_b}
+                  if [ "$?" -eq "${STATUS_ERR}" ]; then
+                      /bin/sh -c 'reboot edl'
+                      exit 1
+                  fi
+              fi
         else
             echo "Firmware A and B partition is corrupted." > /dev/kmsg
-            SetImageStatus ${dont_use_set_ab}
-            if [ "$?" -eq "${STATUS_ERR}" ]; then
-                /bin/sh -c 'reboot edl'
-                exit 1
+            #check if image status is already set to optimize writes
+            if [ "$current_image_set_status" -ne "$dont_use_set_ab" ]; then
+                SetImageStatus ${dont_use_set_ab}
+                if [ "$?" -eq "${STATUS_ERR}" ]; then
+                    /bin/sh -c 'reboot edl'
+                    exit 1
+                fi
             fi
         fi
     fi
