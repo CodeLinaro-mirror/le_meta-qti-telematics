@@ -137,7 +137,7 @@ ROOTFS_POSTPROCESS_COMMAND += "add_target_and_symlink;update_usb_composition;gen
 add_target_and_symlink() {
     echo "${MACHINE}" > ${IMAGE_ROOTFS}/target
     install -d ${IMAGE_ROOTFS}/lib/firmware
-    ln -sf /firmware/image ${IMAGE_ROOTFS}/lib/firmware/image
+    ln -sf /firmware/image ${IMAGE_ROOTFS}/lib/firmware/updates
 }
 
 # Update usb composition

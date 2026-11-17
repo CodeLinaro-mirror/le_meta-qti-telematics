@@ -38,8 +38,7 @@ KERNEL_IMAGETYPE = "Image"
 KERNEL_ALT_IMAGETYPE ?= "vmlinux"
 KERNEL_BASE = "0x80000000"
 
-KERNEL_CMDLINE_EXTRA ?= "ro rootwait ${DBG_CMDLINE} no_console_suspend=1 androidboot.console=ttyMSM0 console=ttyMSM0,115200n8 root=/dev/ram0 rw rootwait printk.devkmsg=on console_msg_format=syslog androidboot.fstab_suffix=rdshell firmware_class.path=/lib/firmware/image net.ifnames=0 qcom_scm.download_mode=1 reboot=panic_warm panic=-1"
-
+KERNEL_CMDLINE_EXTRA ?= "ro rootwait ${DBG_CMDLINE} no_console_suspend=1 androidboot.console=ttyMSM0 console=ttyMSM0,115200n8 root=/dev/ram0 rw rootwait printk.devkmsg=on console_msg_format=syslog androidboot.fstab_suffix=rdshell net.ifnames=0 qcom_scm.download_mode=1 reboot=panic_warm panic=-1"
 # Bootloader configuration
 EXTRA_IMAGEDEPENDS += "edk2"
 
