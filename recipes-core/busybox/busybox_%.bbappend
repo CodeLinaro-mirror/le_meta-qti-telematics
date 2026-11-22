@@ -1,10 +1,8 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/busybox:"
 
 SRC_URI += "\
-            file://no-shell-history.cfg \
-            file://busybox_utilities.cfg \
+            file://common.cfg \
             file://0001-Support-both-buffer-mode-and-file-mode.patch \
-            file://taskset.cfg \
 "
 
 do_install:append() {
