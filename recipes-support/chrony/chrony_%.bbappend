@@ -8,4 +8,7 @@ do_install:append() {
         install -m 0640 ${UNPACKDIR}/chrony-gvm.conf ${D}${sysconfdir}/chrony.conf
     fi
     chmod 640 ${D}${sysconfdir}/chrony.conf
+
+    sed -i '/^ReadWritePaths=/s|\([= ]\)\(${localstatedir}/lib/chrony\)|\1-\2|' \
+        ${D}${systemd_unitdir}/system/chronyd.service
 }
