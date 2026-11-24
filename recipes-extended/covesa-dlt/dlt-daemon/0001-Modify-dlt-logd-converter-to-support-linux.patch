@@ -3,6 +3,8 @@ From: Andrew Zhao <quic_zhax@quicinc.com>
 Date: Mon, 27 Nov 2023 16:55:46 +0800
 Subject: [PATCH] Modify dlt-logd-converter to support linux
 
+Upstream-Status: Inappropriate [Qualcomm specific modification]
+
 ---
  include/dlt/dlt-logd-converter.hpp | 16 +-----------
  src/CMakeLists.txt                 |  1 +

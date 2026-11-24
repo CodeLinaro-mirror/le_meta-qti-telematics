@@ -3,6 +3,8 @@ From: shanth kumar j p <quic_sjp@quicinc.com>
 Date: Wed, 17 Jul 2024 20:47:04 +0530
 Subject: [PATCH] change dlt socket permissions to 660
 
+Upstream-Status: Inappropriate [Qualcomm Specific]
+
 Signed-off-by: Shanth Kumar J P <quic_sjp@quicinc.com>
 
 ---

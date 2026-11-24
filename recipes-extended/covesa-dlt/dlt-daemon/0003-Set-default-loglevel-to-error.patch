@@ -2,6 +2,7 @@ Author: Zhihang YAN <quic_zhihyan@quicinc.com>
 Date:   Fri Oct 18 11:22:21 2024 +0800
 
     Set default log level to LOG_ERR
+Upstream-Status: Inappropriate [Configuration Specific]
 
 diff --git a/src/shared/dlt_common.c b/src/shared/dlt_common.c
 index c9e8caf..66b8347 100644
