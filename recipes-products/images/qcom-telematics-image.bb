@@ -41,6 +41,7 @@ CORE_IMAGE_BASE_INSTALL += " \
     diag-reboot-app \
     post-boot \
     dlt-daemon \
+    packagegroup-commonlog \
 "
 
 DEPENDS += "${@bb.utils.contains('MACHINE_FEATURES', 'emmc-boot', 'ext4-utils-native', '', d)}"
