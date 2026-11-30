@@ -8,25 +8,14 @@ AVOID_OVERLAYFS:sa535m = "1"
 
 VOLATILE_BINDS_SA535M_DEBUG = "\
 /systemrw/adb_devid  /etc/adb_devid\n\
-/systemrw/data /etc/data/\n\
 /systemrw/data/adpl /etc/data/adpl/\n\
 /systemrw/data/usb /etc/data/usb/\n\
-/systemrw/data/ipa /etc/data/ipa/\n\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
 /systemrw/tel.conf /etc/tel.conf\n\
 /systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml\n\
-/systemrw/tm.conf /etc/tm.conf\n\
-/systemrw/resourcemanager.xml /etc/resourcemanager.xml\n\
-/systemrw/ObeConfig.conf /etc/ObeConfig.conf\n\
-/systemrw/qmi_fw.conf /vendor/etc/qmi_fw.conf\n\
-/systemrw/commonapi4someip.ini /etc/commonapi4someip.ini\n\
-/systemrw/vsomeip-location.json /etc/vsomeip-location.json\n\
 /systemrw/sap.conf /etc/sap.conf\n\
-/systemrw/apdr.conf /etc/apdr.conf\n\
 /systemrw/eCall.conf /etc/eCall.conf\n\
-/systemrw/vsomeip-sensor_service.json /usr/etc/vsomeip/SensorInterface/vsomeip-sensor_service.json\n\
-/systemrw/qits_env_file /etc/qits_env_file\n\
 /systemrw/chrony.conf /etc/chrony.conf\n\
 /systemrw/power_state.conf /etc/power_state.conf\n\
 /systemrw/gptp_cfg.ini /etc/gptp_cfg.ini\n\
@@ -44,25 +33,14 @@ VOLATILE_BINDS_SA535M_DEBUG = "\
 
 VOLATILE_BINDS_SA535M_PERF = "\
 /systemrw/adb_devid  /etc/adb_devid\n\
-/systemrw/data /etc/data/\n\
 /systemrw/data/adpl /etc/data/adpl/\n\
 /systemrw/data/usb /etc/data/usb/\n\
-/systemrw/data/ipa /etc/data/ipa/\n\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
 /systemrw/tel.conf /etc/tel.conf\n\
 /systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml\n\
-/systemrw/tm.conf /etc/tm.conf\n\
-/systemrw/resourcemanager.xml /etc/resourcemanager.xml\n\
-/systemrw/ObeConfig.conf /etc/ObeConfig.conf\n\
-/systemrw/qmi_fw.conf /vendor/etc/qmi_fw.conf\n\
-/systemrw/commonapi4someip.ini /etc/commonapi4someip.ini\n\
-/systemrw/vsomeip-location.json /etc/vsomeip-location.json\n\
 /systemrw/sap.conf /etc/sap.conf\n\
-/systemrw/apdr.conf /etc/apdr.conf\n\
 /systemrw/eCall.conf /etc/eCall.conf\n\
-/systemrw/vsomeip-sensor_service.json /usr/etc/vsomeip/SensorInterface/vsomeip-sensor_service.json\n\
-/systemrw/qits_env_file /etc/qits_env_file\n\
 /systemrw/chrony.conf /etc/chrony.conf\n\
 /systemrw/power_state.conf /etc/power_state.conf\n\
 /systemrw/gptp_cfg.ini /etc/gptp_cfg.ini\n\
