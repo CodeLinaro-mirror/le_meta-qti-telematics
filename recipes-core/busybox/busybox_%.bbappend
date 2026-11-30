@@ -12,4 +12,6 @@ do_install:append() {
     fi
 }
 
+SRC_URI:append = "${@' file://busybox_utilities_perf.cfg' if d.getVar('PERFORMANCE_BUILD') == '1' else ''}"
+
 ERROR_QA:remove = "patch-status"
