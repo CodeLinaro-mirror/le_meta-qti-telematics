@@ -94,7 +94,7 @@ EXTRA_USERS_PARAMS += "usermod -p \
     -d /home/root root \
 "
 # Append Anti Rollback Index and Assign default value
-ENABLE_ANTI_ROLLBACK = "0"
+ENABLE_ANTI_ROLLBACK = "1"
 # Below index used by BOOT & DTBO img
 ANTIROLL_BACK_INDEX_VALUE = "0"
 # Below index used by Rootfs Image
