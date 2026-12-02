@@ -12,6 +12,7 @@ VOLATILE_BINDS_SA535M_DEBUG = "\
 /systemrw/data/usb /etc/data/usb/\n\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
+/systemrw/qmi_fw.conf /etc/qmi_fw.conf\n\
 /systemrw/tel.conf /etc/tel.conf target=multi-user.target\n\
 /systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml target=multi-user.target\n\
 /systemrw/sap.conf /etc/sap.conf\n\
@@ -38,6 +39,7 @@ VOLATILE_BINDS_SA535M_PERF = "\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
 /systemrw/tel.conf /etc/tel.conf target=multi-user.target\n\
+/systemrw/qmi_fw.conf /etc/qmi_fw.conf\n\
 /systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml target=multi-user.target\n\
 /systemrw/sap.conf /etc/sap.conf\n\
 /systemrw/eCall.conf /etc/eCall.conf target=multi-user.target\n\
