@@ -14,7 +14,7 @@ SRC_URI += "file://61-iio.rules"
 SRC_URI += "file://61-sensor.rules"
 S = "${UNPACKDIR}/hardware/qcom/sensors/sensor-hal"
 
-DEPENDS = "glib-2.0 libcutils"
+DEPENDS = "glib-2.0 libcutils sensor-util-lib"
 
 EXTRA_OECONF = "--with-glib \
                 --with-core-includes=${WORKSPACE}/system/core/include"

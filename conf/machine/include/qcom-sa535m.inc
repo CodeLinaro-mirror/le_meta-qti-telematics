@@ -38,15 +38,14 @@ KERNEL_IMAGETYPE = "Image"
 KERNEL_ALT_IMAGETYPE ?= "vmlinux"
 KERNEL_BASE = "0x80000000"
 
-KERNEL_CMDLINE_EXTRA ?= "ro rootwait ${DBG_CMDLINE} no_console_suspend=1 androidboot.console=ttyMSM0 console=ttyMSM0,115200n8 root=/dev/ram0 rw rootwait printk.devkmsg=on console_msg_format=syslog androidboot.fstab_suffix=rdshell firmware_class.path=/lib/firmware/image net.ifnames=0 qcom_scm.download_mode=1 reboot=panic_warm panic=-1"
-
+KERNEL_CMDLINE_EXTRA ?= "ro rootwait ${DBG_CMDLINE} no_console_suspend=1 androidboot.console=ttyMSM0 console=ttyMSM0,115200n8 root=/dev/ram0 rw rootwait printk.devkmsg=on console_msg_format=syslog androidboot.fstab_suffix=rdshell net.ifnames=0 qcom_scm.download_mode=1 reboot=panic_warm panic=-1 mem_sleep_default=s2idle"
 # Bootloader configuration
 EXTRA_IMAGEDEPENDS += "edk2"
 
-#TODO
-#MACHINE_EXTRA_RRECOMMENDS:append:qcom-custom-bsp = " \
-#    qcom-subsystem-ramdump \
-#"
+
+MACHINE_EXTRA_RRECOMMENDS:append:qcom-custom-bsp = " \
+    qcom-subsystem-ramdump \
+"
 
 PREFERRED_PROVIDER_virtual/partconf = ""
 PREFERRED_PROVIDER_virtual/bootbins = ""
@@ -80,7 +79,7 @@ IMAGE_FSTYPES_DEBUGFS = "${@bb.utils.contains('DEBUG_BUILD', '1', 'tar.bz2', '',
 # qti-nad-core            Machine supports all nad core features
 # qti-recovery            Machine supports a/b ota
 
-MACHINE_FEATURES += "qti-ab-boot qti-sensors qti-location qti-audio qti-data-modem dm-verity-initramfs-v4 qti-wlan qti-bluetooth qti-isim qti-nad-mrc qti-nad-core qti-recoveryinfo qti-recovery qti-stream-update qti-nad-fde"
+MACHINE_FEATURES += "qti-ab-boot qti-sensors qti-location qti-audio qti-data-modem dm-verity-initramfs-v4 qti-wlan qti-bluetooth qti-isim qti-nad-mrc qti-nad-core qti-recoveryinfo qti-recovery qti-stream-update qti-nad-fde qti-softsku"
 
 MACHINE_MNT_POINTS = " \
     /firmware \
@@ -95,7 +94,7 @@ EXTRA_USERS_PARAMS += "usermod -p \
     -d /home/root root \
 "
 # Append Anti Rollback Index and Assign default value
-ENABLE_ANTI_ROLLBACK = "0"
+ENABLE_ANTI_ROLLBACK = "1"
 # Below index used by BOOT & DTBO img
 ANTIROLL_BACK_INDEX_VALUE = "0"
 # Below index used by Rootfs Image
@@ -129,6 +128,5 @@ meta-qti-internal/recipes-firmware/packagegroups/packagegroup-firmware-.*\.bbapp
 meta-qcom/dynamic-layers/qcom-distro/recipes-ml/tflite/tensorflow-lite_%.bbappend \
 meta-qti-security/recipes-sota/ostree-initrd/ostree-initrd.bbappend \
 meta-qti-telematics-prop/recipes-extended/thermal-engine/thermal-engine_%.bbappend \
-meta-qti-telematics-prop/recipes-bsp/ss-restart/qcom-subsystem-ramdump_%.bbappend \
 meta-qcom/recipes-support/qrtr/qrtr_1.2.bb \
 "

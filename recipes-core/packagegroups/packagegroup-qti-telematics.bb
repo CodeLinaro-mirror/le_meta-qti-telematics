@@ -44,6 +44,7 @@ RDEPENDS:packagegroup-qti-telematics = "\
     ${@bb.utils.contains('COMBINED_FEATURES', 'vbleima', 'keyutils ima-evm-utils attr ima-cert-setup', '',d)} \
     ${@bb.utils.contains('COMBINED_FEATURES', 'qti-nad-core', 'packagegroup-qti-telematics-nad-core', '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'qti-isim', '${MLPREFIX}packagegroup-qti-telematics-isim', '', d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'dm-verity-initramfs-v4', 'rollback-update-dlkm', '', d)} \
     "
 
 RDEPENDS:packagegroup-qti-telematics-sensors = "\
@@ -59,6 +60,7 @@ RDEPENDS:packagegroup-qti-telematics-utils = "\
     ${@oe.utils.conditional('DEBUG_BUILD', '1', 'leproperties', '', d)} \
     ${@oe.utils.conditional('DEBUG_BUILD', '1', 'procrank', '', d)} \
     ${@oe.utils.conditional('DEBUG_BUILD', '1', 'systemd-analyze', '', d)} \
+    ${@oe.utils.conditional('DEBUG_BUILD', '1', 'strace', '', d)} \
     net-tools \
     ethtool \
     mtd-utils \

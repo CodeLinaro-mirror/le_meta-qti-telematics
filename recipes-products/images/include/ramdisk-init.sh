@@ -50,6 +50,9 @@ VERITY_ENV="/etc/verity.env"
 # fde enable status
 FDE_ENV="/etc/fde.env"
 
+# Macro for rollback index verification for rootfs image type
+ROOTFS_IMAGE_TYPE="2"
+
 #------------------------------------------------------------
 
 # Temporary rootfs mount node
@@ -147,6 +150,7 @@ SlotSwitchReboot () {
     local dont_use_set_b=2
     local dont_use_set_ab=3
     local current_image_set_status=0
+    local rollback_count=0
     local mtd_device=`${Bgrep} recoveryinfo /proc/mtd | ${Bawk} -F ':' '{print $1}'`
 
     if [ ! -e ${abctl_cmd} ]; then
@@ -196,26 +200,48 @@ SlotSwitchReboot () {
             return ${STATUS_ERR}
         fi
 
-        if [ "$curr_slot" = "_a" ] && [ "$current_image_set_status" != "$dont_use_set_b" ]; then
+        #Get TBI rollback count
+        (${abctl_cmd} --get_rollback_failed_attempts)
+        rollback_count=$?
+
+        if [ "$rollback_count" -lt "0" ] || [ "$rollback_count" -gt "6" ]; then
+            LOGD "Error: invalid rollback count"
+            return ${STATUS_ERR}
+        fi
+
+        if [ "$curr_slot" = "_a" ] && \
+           [ "$current_image_set_status" != "$dont_use_set_b" ] && \
+           [ "$rollback_count" -eq "0" ]; then
             LOGD "rootfs A volume corrupted "
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
-            fi
-        elif [ "$curr_slot" = "_b" ] && [ "$current_image_set_status" != "$dont_use_set_a" ]; then
-            LOGD "rootfs B volume corrupted "
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_a" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_a}
+                if [ "$?" -eq "-1" ]; then
+                    LOGD "Error: image set status failed"
+                    return ${STATUS_ERR}
                 fi
+            fi
+        elif [ "$curr_slot" = "_b" ] && \
+             [ "$current_image_set_status" != "$dont_use_set_a" ] && \
+             [ "$rollback_count" -eq "0" ]; then
+              LOGD "rootfs B volume corrupted "
+              #check if image status is already set to optimize NAND write
+              if [ "$current_image_set_status" -ne "$dont_use_set_b" ]; then
+                  ${abctl_cmd} --set_image_set_status ${dont_use_set_b}
+                  if [ "$?" -eq "-1" ]; then
+                      LOGD "Error: image set status failed"
+                      return ${STATUS_ERR}
+                  fi
+              fi
         else
             LOGD "rootfs A and B volume is corrupted."
-            ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
-            if [ "$?" -eq "-1" ]; then
-                LOGD "Error: image set status failed"
-                return ${STATUS_ERR}
+            #check if image status is already set to optimize NAND write
+            if [ "$current_image_set_status" -ne "$dont_use_set_ab" ]; then
+                ${abctl_cmd} --set_image_set_status ${dont_use_set_ab}
+                if [ "$?" -eq "-1" ]; then
+                    LOGD "Error: image set status failed"
+                    return ${STATUS_ERR}
+                fi
             fi
         fi
     else
@@ -486,6 +512,24 @@ SwitchToSystem() {
     LOGD "switch_root failure: We are not expected to reach here..."
 }
 
+VerifyRollback() {
+    local block_device=${1}
+
+    busybox insmod /lib/modules/rollback_update.ko
+
+    verify-rollback ${block_device} ${ROOTFS_IMAGE_TYPE}
+    if [ $? -ne ${STATUS_OK} ] ; then
+        LOGD "Rollback index verification failed for ${block_device}"
+        busybox rmmod rollback_update
+        return ${STATUS_ERR}
+    else
+        LOGD "Rollback index verification success for ${block_device}"
+    fi
+
+    busybox rmmod rollback_update
+    return ${STATUS_OK}
+}
+
 #
 # Mount the root file system
 #
@@ -618,6 +662,15 @@ MountSystem () {
                     return ${STATUS_ERR}
                 fi
             fi
+            #Disabled for now, enable once TZ changes availabe
+            #if ${Bgrep} 'secure=1' /proc/cmdline > /dev/null; then
+            #    VerifyRollback ${block_device}
+            #    if [ $? -ne ${STATUS_OK} ] ; then
+            #        return ${STATUS_ERR}
+            #    fi
+            #else
+            #    LOGD "Rollback index verification skipped for non secure device"
+            #fi
 
             # For root file system Verified boot enabling
             if ${Bgrep} 'nad_avb=1' ${VERITY_ENV} > /dev/null; then

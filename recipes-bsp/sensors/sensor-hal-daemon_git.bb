@@ -22,6 +22,10 @@ PACKAGECONFIG:append:sa515m = " shd"
 PACKAGECONFIG:append:sa415m = " shd"
 PACKAGECONFIG:append:mdm9607 = " shd"
 
+PACKAGECONFIG:append = "${@bb.utils.contains('MACHINE_FEATURES', 'commonlog', ' clog_logging_enabled', '', d)}"
+PACKAGECONFIG[clog_logging_enabled] = ",,commonlog-lib,commonlog-lib"
+require ${@bb.utils.contains('PACKAGECONFIG', 'clog_logging_enabled', 'recipes-extended/commonlog/clog-common.inc', '', d)}
+
 EXTRA_OECONF = "--with-core-includes=${WORKSPACE}/system/core/include \
                 --with-pwrmgrlib \
                 --with-gptp \
@@ -43,6 +47,20 @@ do_install:append () {
         ## Install systemd service unit file
         install -d ${D}${sysconfdir}/systemd/system/
         install -m 0644 ${UNPACKDIR}/sensor_hal_daemon.service -D ${D}${sysconfdir}/systemd/system/sensor_hal_daemon.service
+
+        if ${@bb.utils.contains('PACKAGECONFIG', 'clog_logging_enabled', 'true', 'false', d)}; then
+            if grep -q '^SupplementaryGroups=' ${D}${sysconfdir}/systemd/system/sensor_hal_daemon.service; then
+                for group in ${CLOG_SUPPLEMENTARY_GROUPS}; do
+                    grep -qE "^SupplementaryGroups=.*\\<$group\\>" \
+                        ${D}${sysconfdir}/systemd/system/sensor_hal_daemon.service || \
+                    sed -i "/^SupplementaryGroups=/ s/\$/ $group/" \
+                        ${D}${sysconfdir}/systemd/system/sensor_hal_daemon.service
+                done
+            else
+                sed -i '/^\[Service\]/a SupplementaryGroups=${CLOG_SUPPLEMENTARY_GROUPS}' \
+                    ${D}${sysconfdir}/systemd/system/sensor_hal_daemon.service
+            fi
+        fi
 
 	install -m 0644 -D -o 3011 -g 3011 ${UNPACKDIR}/sensors.conf  ${D}${sysconfdir}/sensors.conf
         install -d -m 0755 -o 3011 -g 3011 ${D}${sysconfdir}/sensorhal/

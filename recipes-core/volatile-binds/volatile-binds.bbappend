@@ -1,6 +1,6 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-VOLATILE_BINDS:append = "${@bb.utils.contains('DEBUG_BUILD','1',' '.join(d.getVar('VOLATILE_BINDS_SA535M_DEBUG').split()),' '.join(d.getVar('VOLATILE_BINDS_SA535M_PERF').split()),d)}"
+VOLATILE_BINDS = "${@bb.utils.contains('DEBUG_BUILD','1',' '.join(d.getVar('VOLATILE_BINDS_SA535M_DEBUG').split()),' '.join(d.getVar('VOLATILE_BINDS_SA535M_PERF').split()),d)}"
 
 # mount-copybind's overlay mount(2) attempt hits errno 13 (EACCES) in enforcing mode with zero correlating AVC denials even after granting mount_t the capabilities theoretically needed for overlay setup.
 # Skip overlayfs and use the script's existing bind+copy fallback instead. Keeping the behaviour same with other configurations.
@@ -8,25 +8,14 @@ AVOID_OVERLAYFS:sa535m = "1"
 
 VOLATILE_BINDS_SA535M_DEBUG = "\
 /systemrw/adb_devid  /etc/adb_devid\n\
-/systemrw/data /etc/data/\n\
 /systemrw/data/adpl /etc/data/adpl/\n\
 /systemrw/data/usb /etc/data/usb/\n\
-/systemrw/data/ipa /etc/data/ipa/\n\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
-/systemrw/tel.conf /etc/tel.conf\n\
-/systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml\n\
-/systemrw/tm.conf /etc/tm.conf\n\
-/systemrw/resourcemanager.xml /etc/resourcemanager.xml\n\
-/systemrw/ObeConfig.conf /etc/ObeConfig.conf\n\
-/systemrw/qmi_fw.conf /vendor/etc/qmi_fw.conf\n\
-/systemrw/commonapi4someip.ini /etc/commonapi4someip.ini\n\
-/systemrw/vsomeip-location.json /etc/vsomeip-location.json\n\
+/systemrw/tel.conf /etc/tel.conf target=multi-user.target\n\
+/systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml target=multi-user.target\n\
 /systemrw/sap.conf /etc/sap.conf\n\
-/systemrw/apdr.conf /etc/apdr.conf\n\
-/systemrw/eCall.conf /etc/eCall.conf\n\
-/systemrw/vsomeip-sensor_service.json /usr/etc/vsomeip/SensorInterface/vsomeip-sensor_service.json\n\
-/systemrw/qits_env_file /etc/qits_env_file\n\
+/systemrw/eCall.conf /etc/eCall.conf target=multi-user.target\n\
 /systemrw/chrony.conf /etc/chrony.conf\n\
 /systemrw/power_state.conf /etc/power_state.conf\n\
 /systemrw/gptp_cfg.ini /etc/gptp_cfg.ini\n\
@@ -37,32 +26,21 @@ VOLATILE_BINDS_SA535M_DEBUG = "\
 /systemrw/telux_chrony-sock.conf /etc/telux_chrony-sock.conf\n\
 /systemrw/telux_power_refd.conf /etc/telux_power_refd.conf\n\
 /systemrw/httpd.conf /etc/httpd.conf\n\
-/systemrw/telsdk_app.conf /etc/telsdk_app.conf\n\
+/systemrw/telsdk_app.conf /etc/telsdk_app.conf target=multi-user.target\n\
 /systemrw/Datafilter.conf /etc/Datafilter.conf\n\
-/systemrw/rtcmConfig.conf /etc/rtcmConfig.conf\n\
+/systemrw/rtcmConfig.conf /etc/rtcmConfig.conf target=multi-user.target\n\
 "
 
 VOLATILE_BINDS_SA535M_PERF = "\
 /systemrw/adb_devid  /etc/adb_devid\n\
-/systemrw/data /etc/data/\n\
 /systemrw/data/adpl /etc/data/adpl/\n\
 /systemrw/data/usb /etc/data/usb/\n\
-/systemrw/data/ipa /etc/data/ipa/\n\
 /systemrw/boot_hsusb_comp /etc/usb/boot_hsusb_comp\n\
 /systemrw/wifi /etc/misc/wifi/\n\
-/systemrw/tel.conf /etc/tel.conf\n\
-/systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml\n\
-/systemrw/tm.conf /etc/tm.conf\n\
-/systemrw/resourcemanager.xml /etc/resourcemanager.xml\n\
-/systemrw/ObeConfig.conf /etc/ObeConfig.conf\n\
-/systemrw/qmi_fw.conf /vendor/etc/qmi_fw.conf\n\
-/systemrw/commonapi4someip.ini /etc/commonapi4someip.ini\n\
-/systemrw/vsomeip-location.json /etc/vsomeip-location.json\n\
+/systemrw/tel.conf /etc/tel.conf target=multi-user.target\n\
+/systemrw/OSNMA_MerkleTree.xml /etc/OSNMA_MerkleTree.xml target=multi-user.target\n\
 /systemrw/sap.conf /etc/sap.conf\n\
-/systemrw/apdr.conf /etc/apdr.conf\n\
-/systemrw/eCall.conf /etc/eCall.conf\n\
-/systemrw/vsomeip-sensor_service.json /usr/etc/vsomeip/SensorInterface/vsomeip-sensor_service.json\n\
-/systemrw/qits_env_file /etc/qits_env_file\n\
+/systemrw/eCall.conf /etc/eCall.conf target=multi-user.target\n\
 /systemrw/chrony.conf /etc/chrony.conf\n\
 /systemrw/power_state.conf /etc/power_state.conf\n\
 /systemrw/gptp_cfg.ini /etc/gptp_cfg.ini\n\
@@ -73,10 +51,30 @@ VOLATILE_BINDS_SA535M_PERF = "\
 /systemrw/telux_chrony-sock.conf /etc/telux_chrony-sock.conf\n\
 /systemrw/telux_power_refd.conf /etc/telux_power_refd.conf\n\
 /systemrw/httpd.conf /etc/httpd.conf\n\
-/systemrw/telsdk_app.conf /etc/telsdk_app.conf\n\
+/systemrw/telsdk_app.conf /etc/telsdk_app.conf target=multi-user.target\n\
 /systemrw/Datafilter.conf /etc/Datafilter.conf\n\
-/systemrw/rtcmConfig.conf /etc/rtcmConfig.conf\n\
+/systemrw/rtcmConfig.conf /etc/rtcmConfig.conf target=multi-user.target\n\
 "
+
+do_compile() {
+    while read -r spec mountpoint target; do
+        [ -n "$spec" ] || continue
+
+        target="${target#target=}"
+        target="${target:-local-fs.target}"
+        servicefile="$(echo "${spec#/}" | tr / -).service"
+
+        sed -e "s#@what@#$spec#g; s#@where@#$mountpoint#g" \
+            -e "s#@whatparent@#${spec%/*}#g; s#@whereparent@#${mountpoint%/*}#g" \
+            -e "s#@avoid_overlayfs@#${@d.getVar('AVOID_OVERLAYFS')}#g" \
+            -e "s#local-fs.target#${target}#g" \
+            volatile-binds.service.in > "$servicefile"
+
+        [ "$target" != "multi-user.target" ] || sed -i '/^DefaultDependencies=no$/d' "$servicefile"
+    done <<END
+${@d.getVar('VOLATILE_BINDS').replace("\\n", "\n")}
+END
+}
 
 
 do_install:append (){

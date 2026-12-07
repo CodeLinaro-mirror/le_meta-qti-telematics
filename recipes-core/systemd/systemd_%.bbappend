@@ -16,6 +16,7 @@ SRC_URI:append += " \
     file://platform.conf \
     file://set-usb-nodes.rules \
     file://0001-systemd-mask-journald-messages-and-remove-rules-with.patch \
+    file://sysctl.conf \
 "
 
 PACKAGECONFIG:remove = " \
@@ -100,6 +101,7 @@ do_install:append() {
         fi
 
         install -m 0644 ${UNPACKDIR}/platform.conf -D ${D}${sysconfdir}/tmpfiles.d/platform.conf
+        install -m 0644 ${UNPACKDIR}/sysctl.conf -D ${D}${sysconfdir}/sysctl.d/sysctl.conf
 
     fi
 }
